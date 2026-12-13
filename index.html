@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlotLedger — Plot &amp; Asset Payment Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Lock Screen (shown until authenticated via Google Apps Script) -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-header">
+        <div class="lock-logo">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h1>PlotLedger</h1>
+        <p>Enter your password to unlock your plot &amp; payment ledger</p>
+      </div>
+      <form id="lockForm" class="lock-form">
+        <div class="field-group">
+          <label for="lockPasswordInput">Password</label>
+          <div class="lock-input-wrap">
+            <input id="lockPasswordInput" class="input" type="password" required autocomplete="current-password" placeholder="Enter your ledger password">
+            <button type="button" id="btnToggleLockPwd" class="lock-toggle-btn">Show</button>
+          </div>
+        </div>
+        <label class="lock-remember">
+          <input id="lockRememberCheck" type="checkbox">
+          <span>Keep me unlocked on this device</span>
+        </label>
+        <div id="lockErrorMsg" class="lock-error" style="display:none;"></div>
+        <button type="submit" id="btnUnlockSubmit" class="btn btn-primary" style="width:100%;padding:11px 16px;">Unlock Ledger</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell locked">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"></path>
+            <path d="M5 21V7l7-4 7 4v14"></path>
+            <path d="M9 21v-6h6v6"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>PlotLedger</h1>
+          <span>Plot &amp; Asset Payments</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Workspace</div>
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="assets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M5 21V9l7-5 7 5v12"></path><path d="M9 21v-5h6v5"></path></svg>
+          <span>Plots &amp; Assets</span>
+        </button>
+        <button type="button" class="nav-item" data-view="transactions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+          <span>Transactions</span>
+        </button>
+
+        <div class="nav-section-label">Insights &amp; Sharing</div>
+        <button type="button" class="nav-item" data-view="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          <span>Reports &amp; Analytics</span>
+        </button>
+        <button type="button" class="nav-item" data-view="whatsapp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+          <span>WhatsApp &amp; PDF</span>
+        </button>
+
+      </nav>
+
+      <div class="sidebar-footer" style="display:none;">
+        <div class="sync-pill">
+          <span id="sidebarSyncDot" class="sync-dot local"></span>
+          <span id="sidebarSyncLabel">Local Browser Storage</span>
+        </div>
+      </div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <div class="page-title-wrap">
+            <h2 id="topbarTitle">Portfolio Dashboard</h2>
+            <p id="topbarSubtitle">Track total plot value, paid amounts, Bank/Cash split &amp; pending balances</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btnTopAddAsset" class="btn btn-secondary hide-mobile">+ Add Plot / Asset</button>
+          <button type="button" id="btnTopAddTxn" class="btn btn-primary">+ Record Payment</button>
+          <button type="button" id="btnTopLock" class="btn btn-secondary" title="Lock Ledger">Lock</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-panel active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Plot / Asset Value</span>
+                <span class="kpi-icon slate">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M5 21V9l7-5 7 5v12"></path></svg>
+                </span>
+              </div>
+              <div id="dashTotalValue" class="kpi-value num">₹0</div>
+              <div class="kpi-meta"><span id="dashAssetCount">0 Plots</span></div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Amount Paid</span>
+                <span class="kpi-icon emerald">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </div>
+              <div id="dashTotalPaid" class="kpi-value text-primary-accent num">₹0</div>
+              <div class="kpi-meta"><span id="dashPercentPaid">0% of Total Value</span></div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Pending Balance to Pay</span>
+                <span class="kpi-icon amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </span>
+              </div>
+              <div id="dashTotalPending" class="kpi-value text-pending-accent num">₹0</div>
+              <div class="kpi-meta"><span id="dashTxnCount">0 Payments</span></div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Bank vs Cash Paid</span>
+                <span class="kpi-icon blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+                </span>
+              </div>
+              <div id="dashBankCash" class="kpi-value num" style="font-size:18px;">₹0 / ₹0</div>
+              <div class="kpi-meta"><span id="dashBankCashSplit">No payments yet</span></div>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <h3>Active Plots &amp; Assets</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="btnDashAddPlot" class="btn btn-secondary btn-sm">+ Add Plot / Asset</button>
+              <button type="button" id="btnDashRecordPay" class="btn btn-primary btn-sm">+ Record Payment</button>
+              <button type="button" id="btnDashOpenWa" class="btn btn-whatsapp btn-sm">Send WhatsApp PDF</button>
+            </div>
+          </div>
+
+          <div id="dashPlotsGrid" class="plots-grid"></div>
+
+          <div class="charts-grid-3">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Paid (Bank &amp; Cash) vs Pending by Plot</h3>
+                  <p class="card-subtitle">Compare total settled amount against remaining balance</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-box"><canvas id="dashPaidPendingChart"></canvas></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Payment Mode Split</h3>
+                  <p class="card-subtitle">Total share paid via Bank vs Cash</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-box"><canvas id="dashModeChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:22px;">
+            <div class="card-header">
+              <div>
+                <h3>Monthly Payment Trend</h3>
+                <p class="card-subtitle">Chronological Bank &amp; Cash outflow across all plots</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-box"><canvas id="dashTrendChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Recent Payment Transactions</h3>
+                <p class="card-subtitle">Latest entries — edit or delete any row directly</p>
+              </div>
+              <button type="button" id="btnDashViewAllTxns" class="btn btn-secondary btn-sm">View All Transactions</button>
+            </div>
+            <div class="table-wrap">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Plot / Asset</th>
+                    <th>Mode &amp; Ref</th>
+                    <th>Remark</th>
+                    <th class="num">Amount</th>
+                    <th class="num">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dashRecentTxnsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: PLOTS & ASSETS -->
+        <section id="view-assets" class="view-panel">
+          <div id="assetsValueAlert" class="alert-banner" style="display:none;">
+            <span id="assetsValueAlertText"></span>
+            <span style="font-size:12px;font-weight:600;">Click "Edit" on any plot card below to enter its Total Value.</span>
+          </div>
+
+          <div class="toolbar">
+            <div class="field-group grow">
+              <label for="assetSearchInput">Search Plots / Assets</label>
+              <input id="assetSearchInput" class="input" type="text" placeholder="Search by plot name, seller, location, notes...">
+            </div>
+            <div class="field-group">
+              <label for="assetCategoryFilter">Category</label>
+              <select id="assetCategoryFilter" class="select">
+                <option value="All">All Categories</option>
+                <option value="Plot">Plot</option>
+                <option value="Land">Land</option>
+                <option value="Flat / Apartment">Flat / Apartment</option>
+                <option value="Commercial">Commercial</option>
+                <option value="Asset / Other">Asset / Other</option>
+              </select>
+            </div>
+            <button type="button" id="btnAssetsAddNew" class="btn btn-primary">+ Create Plot / Asset</button>
+          </div>
+
+          <div id="assetsManageGrid" class="plots-grid"></div>
+        </section>
+
+        <!-- VIEW 3: TRANSACTIONS -->
+        <section id="view-transactions" class="view-panel">
+          <div class="toolbar">
+            <div class="field-group grow">
+              <label for="txnSearchInput">Search Remark / Ref / Plot</label>
+              <input id="txnSearchInput" class="input" type="text" placeholder="Search remarks, UTR, cheque no, plot...">
+            </div>
+            <div class="field-group">
+              <label for="txnFilterAsset">Plot / Asset</label>
+              <select id="txnFilterAsset" class="select"></select>
+            </div>
+            <div class="field-group">
+              <label for="txnFilterMode">Payment Type</label>
+              <select id="txnFilterMode" class="select">
+                <option value="All">All (Bank &amp; Cash)</option>
+                <option value="Bank">Bank Only</option>
+                <option value="Cash">Cash Only</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="txnFilterFrom">From Date</label>
+              <input id="txnFilterFrom" class="input" type="date">
+            </div>
+            <div class="field-group">
+              <label for="txnFilterTo">To Date</label>
+              <input id="txnFilterTo" class="input" type="date">
+            </div>
+            <div class="field-group">
+              <label for="txnSortBy">Sort Order</label>
+              <select id="txnSortBy" class="select">
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="amount-desc">Highest Amount</option>
+                <option value="amount-asc">Lowest Amount</option>
+              </select>
+            </div>
+            <button type="button" id="btnTxnResetFilters" class="btn btn-secondary">Reset</button>
+            <button type="button" id="btnTxnsAddNew" class="btn btn-primary">+ New Payment</button>
+          </div>
+
+          <div class="summary-strip">
+            <div class="summary-strip-metrics">
+              <span>Showing: <strong id="txnSummaryCount">0 payment(s)</strong></span>
+              <span>Filtered Total: <strong id="txnSummaryTotal" class="num">₹0</strong></span>
+              <span class="badge badge-bank">Bank: <strong id="txnSummaryBank" class="num">₹0</strong></span>
+              <span class="badge badge-cash">Cash: <strong id="txnSummaryCash" class="num">₹0</strong></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Plot / Asset</th>
+                    <th>Type</th>
+                    <th>Reference</th>
+                    <th>Remark</th>
+                    <th class="num">Amount</th>
+                    <th class="num">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="txnsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: REPORTS & ANALYTICS -->
+        <section id="view-reports" class="view-panel">
+          <div class="toolbar" style="justify-content:space-between;">
+            <div style="flex:1;min-width:260px;">
+              <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;">Filter Report by Plots (Click to multi-select)</div>
+              <div id="reportPlotChips" class="chip-row"></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+              <div class="field-group">
+                <label for="reportDateFrom">From Date</label>
+                <input id="reportDateFrom" class="input" type="date">
+              </div>
+              <div class="field-group">
+                <label for="reportDateTo">To Date</label>
+                <input id="reportDateTo" class="input" type="date">
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;" class="no-print">
+            <button type="button" id="btnRepDownloadPdf" class="btn btn-primary">Download PDF Report</button>
+            <button type="button" id="btnRepSendWa" class="btn btn-whatsapp">Send Selected via WhatsApp</button>
+            <button type="button" id="btnRepExportTxnsCsv" class="btn btn-secondary">Export Transactions CSV</button>
+            <button type="button" id="btnRepExportAssetsCsv" class="btn btn-secondary">Export Plot Summary CSV</button>
+          </div>
+
+          <div class="insights-grid">
+            <div class="insight-card amber">
+              <small>Highest Pending Balance</small>
+              <strong id="insightHighestPendingName">—</strong>
+              <span id="insightHighestPendingVal" class="num">—</span>
+            </div>
+            <div class="insight-card">
+              <small>Nearest to Completion</small>
+              <strong id="insightNearestName">—</strong>
+              <span id="insightNearestVal" class="num">—</span>
+            </div>
+            <div class="insight-card blue">
+              <small>Bank vs Cash Ratio</small>
+              <strong id="insightBankRatio">—</strong>
+              <span id="insightBankRatioSub" class="num">—</span>
+            </div>
+            <div class="insight-card">
+              <small>Average Payment Size</small>
+              <strong id="insightAvgPayment" class="num">—</strong>
+              <span id="insightAvgSub">—</span>
+            </div>
+          </div>
+
+          <div class="charts-grid-2">
+            <div class="card">
+              <div class="card-header"><h3>Paid vs Pending by Plot</h3></div>
+              <div class="card-body"><div class="chart-box"><canvas id="repPaidPendingChart"></canvas></div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Monthly Outflow (Bank vs Cash)</h3></div>
+              <div class="card-body"><div class="chart-box"><canvas id="repTrendChart"></canvas></div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Bank vs Cash Split</h3></div>
+              <div class="card-body"><div class="chart-box"><canvas id="repModeChart"></canvas></div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Total Value Allocation</h3></div>
+              <div class="card-body"><div class="chart-box"><canvas id="repShareChart"></canvas></div></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h3>Plot-wise Financial Summary</h3>
+                <p class="card-subtitle">Complete breakdown of Total Value, Bank/Cash Paid, Pending Balance &amp; Completion %</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>Plot / Seller</th>
+                    <th class="num">Total Value</th>
+                    <th class="num">Bank Paid</th>
+                    <th class="num">Cash Paid</th>
+                    <th class="num">Total Paid</th>
+                    <th class="num">Pending</th>
+                    <th class="num">% Paid</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="repSummaryTableBody"></tbody>
+                <tfoot id="repSummaryTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>Monthly Payment Breakdown</h3></div>
+            <div class="table-wrap">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th class="num">Payments</th>
+                    <th class="num">Bank Paid</th>
+                    <th class="num">Cash Paid</th>
+                    <th class="num">Total Paid</th>
+                  </tr>
+                </thead>
+                <tbody id="repMonthlyTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: WHATSAPP & PDF CENTER -->
+        <section id="view-whatsapp" class="view-panel">
+          <div class="split-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>1. Select Plots (Single or Multiple)</h3>
+                  <p class="card-subtitle">Choose which plots to include in the PDF statement</p>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" id="btnWaSelectAll" class="btn btn-secondary btn-sm">Select All</button>
+                  <button type="button" id="btnWaSelectPending" class="btn btn-secondary btn-sm">Pending Only</button>
+                  <button type="button" id="btnWaClearSel" class="btn btn-ghost btn-sm">Clear</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div id="waPlotPickerGrid" class="plot-picker-grid" style="margin-bottom:18px;"></div>
+
+                <div class="form-grid-2" style="margin-bottom:14px;">
+                  <div class="field-group">
+                    <label for="waDatePreset">Date Range Preset</label>
+                    <select id="waDatePreset" class="select">
+                      <option value="all">All Time</option>
+                      <option value="month">This Month</option>
+                      <option value="3months">Last 3 Months</option>
+                      <option value="custom">Custom Range</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="waModeFilter">Payment Type Filter</label>
+                    <select id="waModeFilter" class="select">
+                      <option value="All">All (Bank &amp; Cash)</option>
+                      <option value="Bank">Bank Only</option>
+                      <option value="Cash">Cash Only</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
+                    <label for="waDateFrom">From Date</label>
+                    <input id="waDateFrom" class="input" type="date">
+                  </div>
+                  <div class="field-group">
+                    <label for="waDateTo">To Date</label>
+                    <input id="waDateTo" class="input" type="date">
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                  <label style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;">
+                    <input id="waIncludeLedger" type="checkbox" checked>
+                    <span>Include detailed Transaction Ledger table in PDF</span>
+                  </label>
+
+                  <div class="field-group">
+                    <label for="waPhoneInput">Recipient WhatsApp Number (Optional — include country code, e.g. 919876543210)</label>
+                    <input id="waPhoneInput" class="input" type="text" placeholder="Leave blank to pick contact inside WhatsApp">
+                  </div>
+
+                  <div class="field-group">
+                    <label for="waCustomNote">Custom Note for Recipient (Optional)</label>
+                    <textarea id="waCustomNote" class="textarea" placeholder="e.g., Please confirm receipt of latest bank transfer and balance schedule."></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>2. Statement Preview &amp; Send</h3>
+                  <p class="card-subtitle">Generates a formatted PDF + WhatsApp summary</p>
+                </div>
+              </div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+                <div class="plot-stats-row">
+                  <div class="plot-stat-item"><span>Selected</span><strong id="waSelCount">0 plots</strong></div>
+                  <div class="plot-stat-item"><span>Total Value</span><strong id="waSelValue" class="num">₹0</strong></div>
+                  <div class="plot-stat-item"><span>Paid / Pending</span><strong><span id="waSelPaid" class="num" style="color:var(--primary);">₹0</span> / <span id="waSelPending" class="num" style="color:var(--pending);">₹0</span></strong></div>
+                </div>
+
+                <div>
+                  <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">WhatsApp Message Preview</div>
+                  <div id="waMessagePreview" class="wa-preview-box"></div>
+                </div>
+
+                <div class="info-banner">
+                  <strong>How WhatsApp PDF sending works:</strong> On mobile devices, tapping <em>Send PDF via WhatsApp</em> opens your share sheet with the actual PDF attached. On desktop browsers, it downloads the PDF automatically and opens WhatsApp with the summary pre-filled so you can drop the PDF directly into the chat.
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:9px;">
+                  <button type="button" id="btnWaSendPdf" class="btn btn-whatsapp">Send PDF via WhatsApp</button>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+                    <button type="button" id="btnWaPreviewPdf" class="btn btn-secondary">Preview PDF</button>
+                    <button type="button" id="btnWaDownloadPdf" class="btn btn-primary">Download PDF</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: GOOGLE SHEETS FORMAT & SYNC -->
+        <section id="view-sheets" class="view-panel">
+          <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+              <div>
+                <h3>Recommended Google Sheet Format (3-Tab Design)</h3>
+                <p class="card-subtitle">Why replacing wide plot columns with normalized rows unlocks unlimited plots, Total Value &amp; Pending Balance</p>
+              </div>
+              <button type="button" id="btnOpenCsvImport" class="btn btn-primary btn-sm">Import Existing "PLOT" Sheet CSV</button>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:18px;">
+              <div class="info-banner">
+                <strong>Why change from your current sheet?</strong> Your current <code>PLOT</code> sheet (<code>DATE | PLOT NO 30 | PLOT NO 50 | TYPE OF PAYMENT | REMARK</code>) adds a new column for every plot, cannot store <em>Total Value</em> or <em>Pending Balance</em> cleanly, and repeats blanks. Instead, use <strong>3 clean tabs</strong> in one Google Spreadsheet: <code>ASSETS</code>, <code>TRANSACTIONS</code>, and <code>DASHBOARD_SUMMARY</code>.
+              </div>
+
+              <div class="split-grid">
+                <div class="card" style="box-shadow:none;">
+                  <div class="card-header"><h3>Tab 1: ASSETS (Master Plot List)</h3></div>
+                  <div class="table-wrap">
+                    <table class="ledger-table">
+                      <thead><tr><th>Col</th><th>Header</th><th>Example</th></tr></thead>
+                      <tbody>
+                        <tr><td>A</td><td><code>Asset_ID</code></td><td><code>asset_plot_30</code></td></tr>
+                        <tr><td>B</td><td><code>Asset_Name</code></td><td><code>PLOT NO 30</code></td></tr>
+                        <tr><td>C</td><td><code>Category</code></td><td><code>Plot</code></td></tr>
+                        <tr><td>D</td><td><code>Seller_Name</code></td><td><code>Ramesh Patel</code></td></tr>
+                        <tr><td>E</td><td><code>Location</code></td><td><code>Green Valley Phase 1</code></td></tr>
+                        <tr><td>F</td><td><code>Purchase_Date</code></td><td><code>2026-01-15</code></td></tr>
+                        <tr><td>G</td><td><code>Total_Value</code></td><td><code>2500000</code></td></tr>
+                        <tr><td>H</td><td><code>Notes</code></td><td><code>Corner plot 1800 sq ft</code></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="card" style="box-shadow:none;">
+                  <div class="card-header"><h3>Tab 2: TRANSACTIONS (Every Payment)</h3></div>
+                  <div class="table-wrap">
+                    <table class="ledger-table">
+                      <thead><tr><th>Col</th><th>Header</th><th>Example</th></tr></thead>
+                      <tbody>
+                        <tr><td>A</td><td><code>Txn_ID</code></td><td><code>txn_001</code></td></tr>
+                        <tr><td>B</td><td><code>Date</code></td><td><code>2026-04-05</code></td></tr>
+                        <tr><td>C</td><td><code>Asset_ID</code></td><td><code>asset_plot_30</code></td></tr>
+                        <tr><td>D</td><td><code>Asset_Name</code></td><td><code>PLOT NO 30</code></td></tr>
+                        <tr><td>E</td><td><code>Amount</code></td><td><code>600000</code></td></tr>
+                        <tr><td>F</td><td><code>Payment_Type</code></td><td><code>Bank</code> or <code>Cash</code></td></tr>
+                        <tr><td>G</td><td><code>Reference_No</code></td><td><code>CHQ-004912</code></td></tr>
+                        <tr><td>H</td><td><code>Remark</code></td><td><code>Boundary completion</code></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 style="margin:0 0 10px;">Tab 3: DASHBOARD_SUMMARY (Auto-Calculated Formulas)</h4>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div class="formula-box">
+                    <span id="formulaBank">Paid (Bank) [Col D]: =SUMIFS(TRANSACTIONS!$E:$E, TRANSACTIONS!$C:$C, A2, TRANSACTIONS!$F:$F, "Bank")</span>
+                    <button type="button" class="btn btn-secondary btn-sm" data-copy-target="formulaBank">Copy</button>
+                  </div>
+                  <div class="formula-box">
+                    <span id="formulaCash">Paid (Cash) [Col E]: =SUMIFS(TRANSACTIONS!$E:$E, TRANSACTIONS!$C:$C, A2, TRANSACTIONS!$F:$F, "Cash")</span>
+                    <button type="button" class="btn btn-secondary btn-sm" data-copy-target="formulaCash">Copy</button>
+                  </div>
+                  <div class="formula-box">
+                    <span id="formulaPending">Pending Balance [Col G]: =IF(C2>0, MAX(0, C2 - F2), 0)</span>
+                    <button type="button" class="btn btn-secondary btn-sm" data-copy-target="formulaPending">Copy</button>
+                  </div>
+                  <div class="formula-box">
+                    <span id="formulaPct">Completion % [Col H]: =IF(C2>0, F2 / C2, 0)</span>
+                    <button type="button" class="btn btn-secondary btn-sm" data-copy-target="formulaPct">Copy</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="split-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Live Google Sheets Sync &amp; Preferences</h3>
+                  <p class="card-subtitle">Deploy <code>google-apps-script/Code.gs</code> as a Web App and paste the URL below</p>
+                </div>
+              </div>
+              <form id="settingsForm" class="card-body" style="display:flex;flex-direction:column;gap:14px;">
+                <div class="field-group">
+                  <label for="cfgAppsScriptUrl">Google Apps Script Web App URL</label>
+                  <input id="cfgAppsScriptUrl" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+                </div>
+                <div class="form-grid-2">
+                  <div class="field-group">
+                    <label for="cfgOwnerTitle">Statement / Ledger Title</label>
+                    <input id="cfgOwnerTitle" class="input" type="text" placeholder="Plot & Asset Payment Ledger">
+                  </div>
+                  <div class="field-group">
+                    <label for="cfgCurrency">Display Currency</label>
+                    <select id="cfgCurrency" class="select">
+                      <option value="INR">INR (₹)</option>
+                      <option value="USD">USD ($)</option>
+                      <option value="EUR">EUR (€)</option>
+                      <option value="GBP">GBP (£)</option>
+                      <option value="AED">AED</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="cfgDefaultWa">Default WhatsApp Recipient Number (Optional)</label>
+                  <input id="cfgDefaultWa" class="input" type="text" placeholder="e.g. 919876543210">
+                </div>
+                <label style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;">
+                  <input id="cfgAutoSync" type="checkbox">
+                  <span>Auto-push changes to Google Sheets after every save/edit/delete</span>
+                </label>
+                <div id="cfgLastSynced" style="font-size:12px;color:var(--text-muted);"></div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="submit" class="btn btn-primary">Save Settings</button>
+                  <button type="button" id="btnPushToSheets" class="btn btn-secondary">Push Local &rarr; Google Sheet</button>
+                  <button type="button" id="btnPullFromSheets" class="btn btn-secondary">Pull Google Sheet &rarr; Local</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Data Backup &amp; Reset</h3>
+                  <p class="card-subtitle">Download a full backup or start with a blank ledger</p>
+                </div>
+              </div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+                <button type="button" id="btnBackupExport" class="btn btn-secondary">Download Full JSON Backup</button>
+                <label class="btn btn-secondary" style="cursor:pointer;">
+                  <span>Restore JSON Backup</span>
+                  <input id="backupJsonInput" type="file" accept=".json,application/json" style="display:none;">
+                </label>
+                <hr style="border:none;border-top:1px solid var(--border-color);width:100%;margin:4px 0;">
+                <button type="button" id="btnResetDemo" class="btn btn-secondary">Restore Sample Demo Data (Plot 30 &amp; 50)</button>
+                <button type="button" id="btnClearAllData" class="btn btn-danger-soft">Clear All Data (Start Empty)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT ASSET -->
+  <div id="assetModal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="assetModalTitle">Add New Plot / Asset</h3>
+        <button type="button" class="modal-close" data-close-modal="assetModal">&times;</button>
+      </div>
+      <form id="assetForm">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="assetNameInput">Plot / Asset Name *</label>
+              <input id="assetNameInput" class="input" type="text" required placeholder="e.g. PLOT NO 30">
+            </div>
+            <div class="field-group">
+              <label for="assetCategoryInput">Category</label>
+              <select id="assetCategoryInput" class="select">
+                <option value="Plot">Plot</option>
+                <option value="Land">Land</option>
+                <option value="Flat / Apartment">Flat / Apartment</option>
+                <option value="Commercial">Commercial</option>
+                <option value="Asset / Other">Asset / Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="assetValueInput">Total Deal Value (for Pending calculation)</label>
+              <input id="assetValueInput" class="input" type="number" min="0" step="any" placeholder="e.g. 2500000">
+            </div>
+            <div class="field-group">
+              <label for="assetDateInput">Purchase / Agreement Date</label>
+              <input id="assetDateInput" class="input" type="date">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="assetSellerInput">Seller Name</label>
+              <input id="assetSellerInput" class="input" type="text" placeholder="e.g. Ramesh Patel">
+            </div>
+            <div class="field-group">
+              <label for="assetLocationInput">Location / Project</label>
+              <input id="assetLocationInput" class="input" type="text" placeholder="e.g. Green Valley Phase 1">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="assetNotesInput">Notes (Area, Facing, Terms)</label>
+            <textarea id="assetNotesInput" class="textarea" placeholder="Optional plot dimensions or payment milestones..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="assetModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Plot / Asset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT TRANSACTION -->
+  <div id="txnModal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="txnModalTitle">Record Plot Payment</h3>
+        <button type="button" class="modal-close" data-close-modal="txnModal">&times;</button>
+      </div>
+      <form id="txnForm">
+        <div class="modal-body">
+          <div class="field-group">
+            <label for="txnAssetInput">Select Plot / Asset *</label>
+            <select id="txnAssetInput" class="select" required></select>
+            <div id="txnPendingHelper" class="pending-helper" style="display:none;">
+              <span id="txnPendingInfo"></span>
+              <button type="button" id="btnFillPending" class="btn btn-secondary btn-sm">Fill Pending</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="txnDateInput">Payment Date *</label>
+              <input id="txnDateInput" class="input" type="date" required>
+            </div>
+            <div class="field-group">
+              <label for="txnAmountInput">Amount Paid *</label>
+              <input id="txnAmountInput" class="input" type="number" min="1" step="any" required placeholder="e.g. 500000">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Type of Payment *</label>
+            <input id="txnModeInput" type="hidden" value="Bank">
+            <div class="segmented-toggle">
+              <button type="button" id="btnModeBank" class="seg-btn active-bank">Bank Transfer / Cheque</button>
+              <button type="button" id="btnModeCash" class="seg-btn">Cash Payment</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label id="txnRefLabel" for="txnRefInput">Bank / UTR / Cheque Reference</label>
+            <input id="txnRefInput" class="input" type="text" placeholder="Optional UTR, NEFT, Cheque or Receipt No.">
+          </div>
+
+          <div class="field-group">
+            <label for="txnRemarkInput">Remark</label>
+            <textarea id="txnRemarkInput" class="textarea" placeholder="e.g. Second installment paid to seller"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="txnModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM DELETE -->
+  <div id="confirmDeleteModal" class="modal-overlay">
+    <div class="modal-dialog" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>Confirm Delete</h3>
+        <button type="button" class="modal-close" data-close-modal="confirmDeleteModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmDeleteMessage" style="margin:0;color:var(--text-secondary);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="confirmDeleteModal">Cancel</button>
+        <button type="button" id="btnConfirmDelete" class="btn btn-danger">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT EXISTING PLOT CSV -->
+  <div id="csvImportModal" class="modal-overlay">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3>Import Existing "PLOT" Google Sheet (CSV)</h3>
+        <button type="button" class="modal-close" data-close-modal="csvImportModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-banner">
+          In Google Sheets, open your existing <strong>PLOT</strong> tab and click <strong>File &rarr; Download &rarr; Comma-separated values (.csv)</strong>. Upload that file or paste its rows below. All plot columns (such as <code>PLOT NO 30</code>, <code>PLOT NO 50</code>, etc.) will be created automatically and every non-zero payment will be imported with its Date, Type of Payment, and Remark.
+        </div>
+        <div class="field-group">
+          <label for="csvFileInput">Upload .CSV File</label>
+          <input id="csvFileInput" class="input" type="file" accept=".csv,text/csv">
+        </div>
+        <div class="field-group">
+          <label for="csvImportTextarea">Or Paste CSV Data Here</label>
+          <textarea id="csvImportTextarea" class="textarea" style="min-height:170px;font-family:monospace;font-size:12px;" placeholder="DATE,PLOT NO 30,PLOT NO 50,TYPE OF PAYMENT,REMARK&#10;15/01/2026,500000,,Bank,Booking advance&#10;20/02/2026,,600000,Cash,Installment 1"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="csvImportModal">Cancel</button>
+        <button type="button" id="btnRunCsvImport" class="btn btn-primary">Import Plots &amp; Payments</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PDF PREVIEW -->
+  <div id="pdfPreviewModal" class="modal-overlay">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="pdfPreviewTitle">PDF Statement Preview</h3>
+        <button type="button" class="modal-close" data-close-modal="pdfPreviewModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <iframe id="pdfPreviewFrame" class="pdf-preview-frame" title="PDF Preview"></iframe>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="pdfPreviewModal">Close</button>
+        <button type="button" id="btnPreviewDownload" class="btn btn-primary">Download PDF</button>
+        <button type="button" id="btnPreviewSendWa" class="btn btn-whatsapp">Send via WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- CDN Libraries (graceful offline fallback built into charts.js & pdf-whatsapp.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- Classic Application Scripts (compatible with file:// and hosted servers) -->
+  <script src="js/store.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/pdf-whatsapp.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
