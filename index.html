@@ -54,6 +54,7 @@ html,
 body {
   margin: 0;
   padding: 0;
+  overflow-x: hidden;
   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--bg-page);
   color: var(--text-primary);
@@ -535,7 +536,7 @@ a {
 
 .plots-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -870,8 +871,35 @@ table.ledger-table tfoot td {
 /* Multi-select Plot Picker */
 .plot-picker-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
   gap: 10px;
+}
+
+.pdf-options-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.pdf-option-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.pdf-option-check input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+  flex-shrink: 0;
 }
 
 .plot-pick-card {
@@ -1352,6 +1380,54 @@ table.ledger-table tfoot td {
   font-weight: 600;
 }
 
+/* Mobile Bottom Navigation */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 32;
+  background: #ffffff;
+  border-top: 1px solid var(--border-color);
+  box-shadow: 0 -4px 18px rgba(16, 32, 28, 0.08);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.mobile-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.mobile-nav-item svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.mobile-nav-item span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.mobile-nav-item.active {
+  color: var(--primary);
+}
+
 /* Responsive */
 @media (max-width: 1120px) {
   .kpi-grid,
@@ -1377,32 +1453,120 @@ table.ledger-table tfoot td {
   }
   .main-area {
     margin-left: 0;
+    overflow-x: hidden;
   }
   .mobile-menu-btn {
     display: inline-flex;
   }
+  .mobile-bottom-nav {
+    display: grid;
+  }
   .topbar {
-    padding: 0 16px;
+    height: auto;
+    min-height: 58px;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .page-title-wrap h2 {
+    font-size: 16px;
   }
   .content-wrap {
-    padding: 16px 16px 40px;
+    padding: 14px 12px 84px;
   }
   .topbar-actions .hide-mobile {
     display: none;
   }
+  .chart-box {
+    height: 235px;
+  }
+  .toast-container {
+    bottom: 76px;
+    left: 12px;
+    right: 12px;
+    max-width: none;
+  }
 }
 
-@media (max-width: 560px) {
-  .kpi-grid,
+@media (max-width: 600px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi-card {
+    padding: 13px 12px;
+    gap: 7px;
+  }
+  .kpi-value {
+    font-size: 17px !important;
+  }
+  .kpi-icon {
+    width: 30px;
+    height: 30px;
+  }
   .insights-grid,
   .form-grid-2 {
     grid-template-columns: 1fr;
+  }
+  .toolbar {
+    padding: 12px;
+    gap: 10px;
+  }
+  .toolbar .field-group,
+  .toolbar .field-group.grow,
+  .toolbar .btn {
+    width: 100%;
+    min-width: 0;
+  }
+  .topbar-actions {
+    gap: 6px;
+  }
+  .topbar-actions .btn {
+    padding: 7px 10px;
+    font-size: 12.5px;
+  }
+  .card-header,
+  .card-body {
+    padding: 14px;
+  }
+  .plot-card {
+    padding: 14px;
+  }
+  .plot-stats-row {
+    gap: 6px;
+    padding: 9px 10px;
+  }
+  .plot-card-actions .btn {
+    flex: 1 1 auto;
+    min-height: 36px;
+  }
+  .input,
+  .select,
+  .textarea {
+    font-size: 16px;
+  }
+  table.ledger-table th,
+  table.ledger-table td {
+    padding: 9px 10px;
+    font-size: 12.5px;
+  }
+  .modal-overlay {
+    padding: 10px;
+  }
+  .modal-dialog {
+    max-height: 92dvh;
+  }
+  .pdf-preview-frame {
+    height: 62vh;
+  }
+  .lock-card {
+    padding: 24px 18px 20px;
   }
 }
 
 @media print {
   .sidebar,
   .topbar,
+  .mobile-bottom-nav,
   .no-print {
     display: none !important;
   }
@@ -1431,7 +1595,6 @@ table.ledger-table tfoot td {
           </svg>
         </div>
         <h1>PlotLedger</h1>
-        <p>Enter your password to unlock your plot &amp; payment ledger</p>
       </div>
       <form id="lockForm" class="lock-form">
         <div class="field-group">
@@ -1464,12 +1627,10 @@ table.ledger-table tfoot td {
         </div>
         <div class="brand-text">
           <h1>PlotLedger</h1>
-          <span>Plot &amp; Asset Payments</span>
         </div>
       </div>
 
       <nav class="sidebar-nav">
-        <div class="nav-section-label">Workspace</div>
         <button type="button" class="nav-item active" data-view="dashboard">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
           <span>Dashboard</span>
@@ -1482,8 +1643,6 @@ table.ledger-table tfoot td {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
           <span>Transactions</span>
         </button>
-
-        <div class="nav-section-label">Insights &amp; Sharing</div>
         <button type="button" class="nav-item" data-view="reports">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
           <span>Reports &amp; Analytics</span>
@@ -1492,7 +1651,6 @@ table.ledger-table tfoot td {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
           <span>WhatsApp &amp; PDF</span>
         </button>
-
       </nav>
 
       <div class="sidebar-footer" style="display:none;">
@@ -1514,7 +1672,6 @@ table.ledger-table tfoot td {
           </button>
           <div class="page-title-wrap">
             <h2 id="topbarTitle">Portfolio Dashboard</h2>
-            <p id="topbarSubtitle">Track total plot value, paid amounts, Bank/Cash split &amp; pending balances</p>
           </div>
         </div>
         <div class="topbar-actions">
@@ -1587,10 +1744,7 @@ table.ledger-table tfoot td {
           <div class="charts-grid-3">
             <div class="card">
               <div class="card-header">
-                <div>
-                  <h3>Paid (Bank &amp; Cash) vs Pending by Plot</h3>
-                  <p class="card-subtitle">Compare total settled amount against remaining balance</p>
-                </div>
+                <h3>Paid (Bank &amp; Cash) vs Pending by Plot</h3>
               </div>
               <div class="card-body">
                 <div class="chart-box"><canvas id="dashPaidPendingChart"></canvas></div>
@@ -1598,10 +1752,7 @@ table.ledger-table tfoot td {
             </div>
             <div class="card">
               <div class="card-header">
-                <div>
-                  <h3>Payment Mode Split</h3>
-                  <p class="card-subtitle">Total share paid via Bank vs Cash</p>
-                </div>
+                <h3>Payment Mode Split</h3>
               </div>
               <div class="card-body">
                 <div class="chart-box"><canvas id="dashModeChart"></canvas></div>
@@ -1611,10 +1762,7 @@ table.ledger-table tfoot td {
 
           <div class="card" style="margin-bottom:22px;">
             <div class="card-header">
-              <div>
-                <h3>Monthly Payment Trend</h3>
-                <p class="card-subtitle">Chronological Bank &amp; Cash outflow across all plots</p>
-              </div>
+              <h3>Monthly Payment Trend</h3>
             </div>
             <div class="card-body">
               <div class="chart-box"><canvas id="dashTrendChart"></canvas></div>
@@ -1623,10 +1771,7 @@ table.ledger-table tfoot td {
 
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3>Recent Payment Transactions</h3>
-                <p class="card-subtitle">Latest entries — edit or delete any row directly</p>
-              </div>
+              <h3>Recent Payment Transactions</h3>
               <button type="button" id="btnDashViewAllTxns" class="btn btn-secondary btn-sm">View All Transactions</button>
             </div>
             <div class="table-wrap">
@@ -1651,7 +1796,6 @@ table.ledger-table tfoot td {
         <section id="view-assets" class="view-panel">
           <div id="assetsValueAlert" class="alert-banner" style="display:none;">
             <span id="assetsValueAlertText"></span>
-            <span style="font-size:12px;font-weight:600;">Click "Edit" on any plot card below to enter its Total Value.</span>
           </div>
 
           <div class="toolbar">
@@ -1749,7 +1893,7 @@ table.ledger-table tfoot td {
         <section id="view-reports" class="view-panel">
           <div class="toolbar" style="justify-content:space-between;">
             <div style="flex:1;min-width:260px;">
-              <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;">Filter Report by Plots (Click to multi-select)</div>
+              <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;">Plots</div>
               <div id="reportPlotChips" class="chip-row"></div>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
@@ -1815,10 +1959,7 @@ table.ledger-table tfoot td {
 
           <div class="card" style="margin-bottom:20px;">
             <div class="card-header">
-              <div>
-                <h3>Plot-wise Financial Summary</h3>
-                <p class="card-subtitle">Complete breakdown of Total Value, Bank/Cash Paid, Pending Balance &amp; Completion %</p>
-              </div>
+              <h3>Plot-wise Financial Summary</h3>
             </div>
             <div class="table-wrap">
               <table class="ledger-table">
@@ -1864,10 +2005,7 @@ table.ledger-table tfoot td {
           <div class="split-grid">
             <div class="card">
               <div class="card-header">
-                <div>
-                  <h3>1. Select Plots (Single or Multiple)</h3>
-                  <p class="card-subtitle">Choose which plots to include in the PDF statement</p>
-                </div>
+                <h3>Select Plots</h3>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <button type="button" id="btnWaSelectAll" class="btn btn-secondary btn-sm">Select All</button>
                   <button type="button" id="btnWaSelectPending" class="btn btn-secondary btn-sm">Pending Only</button>
@@ -1879,7 +2017,7 @@ table.ledger-table tfoot td {
 
                 <div class="form-grid-2" style="margin-bottom:14px;">
                   <div class="field-group">
-                    <label for="waDatePreset">Date Range Preset</label>
+                    <label for="waDatePreset">Date Range</label>
                     <select id="waDatePreset" class="select">
                       <option value="all">All Time</option>
                       <option value="month">This Month</option>
@@ -1888,7 +2026,7 @@ table.ledger-table tfoot td {
                     </select>
                   </div>
                   <div class="field-group">
-                    <label for="waModeFilter">Payment Type Filter</label>
+                    <label for="waModeFilter">Payment Type</label>
                     <select id="waModeFilter" class="select">
                       <option value="All">All (Bank &amp; Cash)</option>
                       <option value="Bank">Bank Only</option>
@@ -1906,19 +2044,29 @@ table.ledger-table tfoot td {
                 </div>
 
                 <div style="display:flex;flex-direction:column;gap:12px;">
-                  <label style="display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;">
-                    <input id="waIncludeLedger" type="checkbox" checked>
-                    <span>Include detailed Transaction Ledger table in PDF</span>
-                  </label>
-
-                  <div class="field-group">
-                    <label for="waPhoneInput">Recipient WhatsApp Number (Optional — include country code, e.g. 919876543210)</label>
-                    <input id="waPhoneInput" class="input" type="text" placeholder="Leave blank to pick contact inside WhatsApp">
+                  <div class="pdf-options-box">
+                    <label class="pdf-option-check">
+                      <input id="waIncludeSummary" type="checkbox" checked>
+                      <span>Show Plot / Asset Summary</span>
+                    </label>
+                    <label class="pdf-option-check">
+                      <input id="waShowValueAndPending" type="checkbox" checked>
+                      <span>Show Total Value &amp; Pending Balance</span>
+                    </label>
+                    <label class="pdf-option-check">
+                      <input id="waIncludeLedger" type="checkbox" checked>
+                      <span>Show Payment Transaction Ledger</span>
+                    </label>
                   </div>
 
                   <div class="field-group">
-                    <label for="waCustomNote">Custom Note for Recipient (Optional)</label>
-                    <textarea id="waCustomNote" class="textarea" placeholder="e.g., Please confirm receipt of latest bank transfer and balance schedule."></textarea>
+                    <label for="waPhoneInput">WhatsApp Number (Optional)</label>
+                    <input id="waPhoneInput" class="input" type="text" placeholder="e.g. 919876543210">
+                  </div>
+
+                  <div class="field-group">
+                    <label for="waCustomNote">Note (Optional)</label>
+                    <textarea id="waCustomNote" class="textarea" placeholder="Add a note for the PDF..."></textarea>
                   </div>
                 </div>
               </div>
@@ -1926,25 +2074,14 @@ table.ledger-table tfoot td {
 
             <div class="card">
               <div class="card-header">
-                <div>
-                  <h3>2. Statement Preview &amp; Send</h3>
-                  <p class="card-subtitle">Generates a formatted PDF + WhatsApp summary</p>
-                </div>
+                <h3>Generate &amp; Send PDF</h3>
               </div>
               <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
                 <div class="plot-stats-row">
                   <div class="plot-stat-item"><span>Selected</span><strong id="waSelCount">0 plots</strong></div>
-                  <div class="plot-stat-item"><span>Total Value</span><strong id="waSelValue" class="num">₹0</strong></div>
-                  <div class="plot-stat-item"><span>Paid / Pending</span><strong><span id="waSelPaid" class="num" style="color:var(--primary);">₹0</span> / <span id="waSelPending" class="num" style="color:var(--pending);">₹0</span></strong></div>
-                </div>
-
-                <div>
-                  <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">WhatsApp Message Preview</div>
-                  <div id="waMessagePreview" class="wa-preview-box"></div>
-                </div>
-
-                <div class="info-banner">
-                  <strong>How WhatsApp PDF sending works:</strong> On mobile devices, tapping <em>Send PDF via WhatsApp</em> opens your share sheet with the actual PDF attached. On desktop browsers, it downloads the PDF automatically and opens WhatsApp with the summary pre-filled so you can drop the PDF directly into the chat.
+                  <div id="waStatValueWrap" class="plot-stat-item"><span>Total Value</span><strong id="waSelValue" class="num">₹0</strong></div>
+                  <div class="plot-stat-item"><span>Paid</span><strong id="waSelPaid" class="num" style="color:var(--primary);">₹0</strong></div>
+                  <div id="waStatPendingWrap" class="plot-stat-item"><span>Pending</span><strong id="waSelPending" class="num" style="color:var(--pending);">₹0</strong></div>
                 </div>
 
                 <div style="display:flex;flex-direction:column;gap:9px;">
@@ -2106,6 +2243,29 @@ table.ledger-table tfoot td {
         </section>
       </main>
     </div>
+
+    <nav class="mobile-bottom-nav no-print" aria-label="Mobile Navigation">
+      <button type="button" class="mobile-nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-view="assets">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M5 21V9l7-5 7 5v12"></path><path d="M9 21v-5h6v5"></path></svg>
+        <span>Plots</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-view="transactions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+        <span>Ledger</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-view="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        <span>Reports</span>
+      </button>
+      <button type="button" class="mobile-nav-item" data-view="whatsapp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+        <span>PDF/WA</span>
+      </button>
+    </nav>
   </div>
 
   <!-- MODAL: ADD / EDIT ASSET -->
@@ -3387,6 +3547,8 @@ table.ledger-table tfoot td {
     var summary = params.summary;
     var customNote = (params.customNote || '').trim();
     var filterDesc = params.filterDesc || '';
+    var includeSummary = params.includeSummary !== false;
+    var showValueAndPending = params.showValueAndPending !== false;
 
     var lines = [];
     lines.push('*PLOT & ASSET PAYMENT STATEMENT*');
@@ -3394,25 +3556,41 @@ table.ledger-table tfoot td {
     if (filterDesc) {
       lines.push('Filter: ' + filterDesc);
     }
-    lines.push('');
-    lines.push('*Selected Plots (' + summary.assetCount + '):*');
 
-    summary.assetMetrics.forEach(function (m, idx) {
-      var valText = m.totalValue > 0 ? formatUiCurrency(m.totalValue, settings) : 'Value Not Set';
-      var pendText = m.totalValue > 0 ? formatUiCurrency(m.pending, settings) : '-';
-      lines.push(
-        (idx + 1) + '. *' + m.asset.name + '*\n' +
-        '   Total Value: ' + valText + ' | Paid: ' + formatUiCurrency(m.totalPaid, settings) + ' | Pending: ' + pendText
-      );
-    });
+    if (includeSummary) {
+      lines.push('');
+      lines.push('*Selected Plots (' + summary.assetCount + '):*');
+
+      summary.assetMetrics.forEach(function (m, idx) {
+        if (showValueAndPending) {
+          var valText = m.totalValue > 0 ? formatUiCurrency(m.totalValue, settings) : 'Value Not Set';
+          var pendText = m.totalValue > 0 ? formatUiCurrency(m.pending, settings) : '-';
+          lines.push(
+            (idx + 1) + '. *' + m.asset.name + '*\n' +
+            '   Total Value: ' + valText + ' | Paid: ' + formatUiCurrency(m.totalPaid, settings) + ' | Pending: ' + pendText
+          );
+        } else {
+          lines.push(
+            (idx + 1) + '. *' + m.asset.name + '*\n' +
+            '   Bank: ' + formatUiCurrency(m.paidBank, settings) + ' | Cash: ' + formatUiCurrency(m.paidCash, settings) + ' | Paid: ' + formatUiCurrency(m.totalPaid, settings)
+          );
+        }
+      });
+    }
 
     lines.push('');
     lines.push('*Summary Totals:*');
-    lines.push('• Total Value: ' + formatUiCurrency(summary.totalValue, settings));
+    if (showValueAndPending) {
+      lines.push('• Total Value: ' + formatUiCurrency(summary.totalValue, settings));
+    }
     lines.push('• Paid via Bank: ' + formatUiCurrency(summary.paidBank, settings));
     lines.push('• Paid via Cash: ' + formatUiCurrency(summary.paidCash, settings));
-    lines.push('• Total Paid: ' + formatUiCurrency(summary.totalPaid, settings) + ' (' + summary.percentPaid + '%)');
-    lines.push('• *Pending Balance: ' + formatUiCurrency(summary.totalPending, settings) + '*');
+    if (showValueAndPending) {
+      lines.push('• Total Paid: ' + formatUiCurrency(summary.totalPaid, settings) + ' (' + summary.percentPaid + '%)');
+      lines.push('• *Pending Balance: ' + formatUiCurrency(summary.totalPending, settings) + '*');
+    } else {
+      lines.push('• *Total Paid: ' + formatUiCurrency(summary.totalPaid, settings) + '*');
+    }
     lines.push('• Transactions Included: ' + summary.transactionCount);
 
     if (customNote) {
@@ -3453,10 +3631,15 @@ table.ledger-table tfoot td {
     }
     var filterDesc = filterParts.join(' | ');
 
+    var includeSummary = opts.includeSummary !== false;
+    var showValueAndPending = opts.showValueAndPending !== false;
+
     var summaryText = formatWhatsAppMessage({
       summary: summary,
       customNote: opts.customNote,
-      filterDesc: filterDesc
+      filterDesc: filterDesc,
+      includeSummary: includeSummary,
+      showValueAndPending: showValueAndPending
     });
 
     if (!global.jspdf || !global.jspdf.jsPDF) {
@@ -3493,16 +3676,23 @@ table.ledger-table tfoot td {
     doc.text(headerSub, margin, 22);
     doc.text('Generated: ' + new Date().toLocaleDateString('en-GB') + (filterDesc ? '  |  ' + filterDesc : ''), margin, 28);
 
-    // 4-Column Executive KPI Strip
+    // Executive KPI Strip
     var kpiY = 40;
     var kpiGap = 4;
-    var kpiW = (pageW - margin * 2 - kpiGap * 3) / 4;
-    var kpis = [
-      { label: 'TOTAL VALUE', value: formatPdfCurrency(summary.totalValue, settings), sub: summary.assetCount + ' Plot(s)', color: [16, 32, 28] },
-      { label: 'TOTAL PAID', value: formatPdfCurrency(summary.totalPaid, settings), sub: summary.percentPaid + '% Completed', color: [13, 122, 95] },
-      { label: 'BANK / CASH SPLIT', value: formatPdfCurrency(summary.paidBank, settings), sub: 'Cash: ' + formatPdfCurrency(summary.paidCash, settings), color: [37, 99, 235] },
-      { label: 'PENDING BALANCE', value: formatPdfCurrency(summary.totalPending, settings), sub: summary.transactionCount + ' Payment(s)', color: [217, 119, 6] }
-    ];
+    var kpis = showValueAndPending
+      ? [
+          { label: 'TOTAL VALUE', value: formatPdfCurrency(summary.totalValue, settings), sub: summary.assetCount + ' Plot(s)', color: [16, 32, 28] },
+          { label: 'TOTAL PAID', value: formatPdfCurrency(summary.totalPaid, settings), sub: summary.percentPaid + '% Completed', color: [13, 122, 95] },
+          { label: 'BANK / CASH SPLIT', value: formatPdfCurrency(summary.paidBank, settings), sub: 'Cash: ' + formatPdfCurrency(summary.paidCash, settings), color: [37, 99, 235] },
+          { label: 'PENDING BALANCE', value: formatPdfCurrency(summary.totalPending, settings), sub: summary.transactionCount + ' Payment(s)', color: [217, 119, 6] }
+        ]
+      : [
+          { label: 'TOTAL PAID', value: formatPdfCurrency(summary.totalPaid, settings), sub: summary.assetCount + ' Plot(s) • ' + summary.transactionCount + ' Payment(s)', color: [13, 122, 95] },
+          { label: 'PAID VIA BANK', value: formatPdfCurrency(summary.paidBank, settings), sub: 'Bank Transfers / Cheques', color: [37, 99, 235] },
+          { label: 'PAID VIA CASH', value: formatPdfCurrency(summary.paidCash, settings), sub: 'Cash Payments', color: [5, 150, 105] }
+        ];
+
+    var kpiW = (pageW - margin * 2 - kpiGap * (kpis.length - 1)) / kpis.length;
 
     kpis.forEach(function (k, idx) {
       var x = margin + idx * (kpiW + kpiGap);
@@ -3527,57 +3717,88 @@ table.ledger-table tfoot td {
 
     var currentY = 68;
 
-    // Section 1: Plot-wise Summary Table
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.setTextColor(16, 32, 28);
-    doc.text('Plot / Asset Summary', margin, currentY);
+    // Section 1: Plot-wise Summary Table (optional)
+    if (includeSummary) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(16, 32, 28);
+      doc.text('Plot / Asset Summary', margin, currentY);
 
-    var summaryRows = summary.assetMetrics.map(function (m) {
-      return [
-        m.asset.name,
-        m.asset.seller || '-',
-        m.totalValue > 0 ? formatPdfCurrency(m.totalValue, settings) : 'Not Set',
-        formatPdfCurrency(m.paidBank, settings),
-        formatPdfCurrency(m.paidCash, settings),
-        formatPdfCurrency(m.totalPaid, settings),
-        m.totalValue > 0 ? formatPdfCurrency(m.pending, settings) : '-',
-        m.totalValue > 0 ? m.percentPaid + '%' : '-'
-      ];
-    });
+      var summaryHead = showValueAndPending
+        ? [['Plot / Asset', 'Seller', 'Total Value', 'Bank Paid', 'Cash Paid', 'Total Paid', 'Pending', '%']]
+        : [['Plot / Asset', 'Seller', 'Bank Paid', 'Cash Paid', 'Total Paid']];
 
-    var summaryFoot = [[
-      'GRAND TOTAL',
-      '',
-      formatPdfCurrency(summary.totalValue, settings),
-      formatPdfCurrency(summary.paidBank, settings),
-      formatPdfCurrency(summary.paidCash, settings),
-      formatPdfCurrency(summary.totalPaid, settings),
-      formatPdfCurrency(summary.totalPending, settings),
-      summary.percentPaid + '%'
-    ]];
+      var summaryRows = summary.assetMetrics.map(function (m) {
+        if (showValueAndPending) {
+          return [
+            m.asset.name,
+            m.asset.seller || '-',
+            m.totalValue > 0 ? formatPdfCurrency(m.totalValue, settings) : 'Not Set',
+            formatPdfCurrency(m.paidBank, settings),
+            formatPdfCurrency(m.paidCash, settings),
+            formatPdfCurrency(m.totalPaid, settings),
+            m.totalValue > 0 ? formatPdfCurrency(m.pending, settings) : '-',
+            m.totalValue > 0 ? m.percentPaid + '%' : '-'
+          ];
+        }
+        return [
+          m.asset.name,
+          m.asset.seller || '-',
+          formatPdfCurrency(m.paidBank, settings),
+          formatPdfCurrency(m.paidCash, settings),
+          formatPdfCurrency(m.totalPaid, settings)
+        ];
+      });
 
-    doc.autoTable({
-      startY: currentY + 3,
-      margin: { left: margin, right: margin },
-      head: [['Plot / Asset', 'Seller', 'Total Value', 'Bank Paid', 'Cash Paid', 'Total Paid', 'Pending', '%']],
-      body: summaryRows,
-      foot: summaryFoot,
-      theme: 'grid',
-      styles: { fontSize: 8.5, cellPadding: 2.6, textColor: [20, 35, 30] },
-      headStyles: { fillColor: [13, 122, 95], textColor: [255, 255, 255], fontStyle: 'bold' },
-      footStyles: { fillColor: [236, 245, 241], textColor: [15, 31, 28], fontStyle: 'bold' },
-      columnStyles: {
-        2: { halign: 'right' },
-        3: { halign: 'right' },
-        4: { halign: 'right' },
-        5: { halign: 'right' },
-        6: { halign: 'right' },
-        7: { halign: 'right' }
-      }
-    });
+      var summaryFoot = showValueAndPending
+        ? [[
+            'GRAND TOTAL',
+            '',
+            formatPdfCurrency(summary.totalValue, settings),
+            formatPdfCurrency(summary.paidBank, settings),
+            formatPdfCurrency(summary.paidCash, settings),
+            formatPdfCurrency(summary.totalPaid, settings),
+            formatPdfCurrency(summary.totalPending, settings),
+            summary.percentPaid + '%'
+          ]]
+        : [[
+            'GRAND TOTAL',
+            '',
+            formatPdfCurrency(summary.paidBank, settings),
+            formatPdfCurrency(summary.paidCash, settings),
+            formatPdfCurrency(summary.totalPaid, settings)
+          ]];
 
-    currentY = doc.lastAutoTable.finalY + 9;
+      var summaryColStyles = showValueAndPending
+        ? {
+            2: { halign: 'right' },
+            3: { halign: 'right' },
+            4: { halign: 'right' },
+            5: { halign: 'right' },
+            6: { halign: 'right' },
+            7: { halign: 'right' }
+          }
+        : {
+            2: { halign: 'right' },
+            3: { halign: 'right' },
+            4: { halign: 'right' }
+          };
+
+      doc.autoTable({
+        startY: currentY + 3,
+        margin: { left: margin, right: margin },
+        head: summaryHead,
+        body: summaryRows,
+        foot: summaryFoot,
+        theme: 'grid',
+        styles: { fontSize: 8.5, cellPadding: 2.6, textColor: [20, 35, 30] },
+        headStyles: { fillColor: [13, 122, 95], textColor: [255, 255, 255], fontStyle: 'bold' },
+        footStyles: { fillColor: [236, 245, 241], textColor: [15, 31, 28], fontStyle: 'bold' },
+        columnStyles: summaryColStyles
+      });
+
+      currentY = doc.lastAutoTable.finalY + 9;
+    }
 
     // Optional Custom Note
     if (opts.customNote && opts.customNote.trim()) {
@@ -3792,6 +4013,8 @@ table.ledger-table tfoot td {
     waDateFrom: '',
     waDateTo: '',
     waPaymentType: 'All',
+    waIncludeSummary: true,
+    waShowValueAndPending: true,
     waIncludeLedger: true,
     waPhone: '',
     waCustomNote: '',
@@ -3867,7 +4090,7 @@ table.ledger-table tfoot td {
 
   function setActiveView(viewName) {
     uiState.activeView = viewName;
-    document.querySelectorAll('.nav-item[data-view]').forEach(function (btn) {
+    document.querySelectorAll('.nav-item[data-view], .mobile-nav-item[data-view]').forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-view') === viewName);
     });
     document.querySelectorAll('.view-panel').forEach(function (panel) {
@@ -3884,7 +4107,8 @@ table.ledger-table tfoot td {
     };
     var t = titles[viewName] || titles.dashboard;
     document.getElementById('topbarTitle').textContent = t[0];
-    document.getElementById('topbarSubtitle').textContent = t[1];
+    var subEl = document.getElementById('topbarSubtitle');
+    if (subEl) subEl.textContent = t[1];
 
     // Close mobile sidebar
     document.getElementById('sidebar').classList.remove('open');
@@ -4364,6 +4588,8 @@ table.ledger-table tfoot td {
       dateFrom: uiState.waDateFrom,
       dateTo: uiState.waDateTo,
       paymentType: uiState.waPaymentType,
+      includeSummary: uiState.waIncludeSummary,
+      showValueAndPending: uiState.waShowValueAndPending,
       includeLedger: uiState.waIncludeLedger,
       customNote: uiState.waCustomNote
     };
@@ -4402,18 +4628,22 @@ table.ledger-table tfoot td {
   }
 
   function updateWaSummaryPreview() {
-    var previewBox = document.getElementById('waMessagePreview');
     var countEl = document.getElementById('waSelCount');
     var valEl = document.getElementById('waSelValue');
     var paidEl = document.getElementById('waSelPaid');
     var pendEl = document.getElementById('waSelPending');
+    var valWrap = document.getElementById('waStatValueWrap');
+    var pendWrap = document.getElementById('waStatPendingWrap');
+
+    var showVal = uiState.waShowValueAndPending;
+    if (valWrap) valWrap.style.display = showVal ? '' : 'none';
+    if (pendWrap) pendWrap.style.display = showVal ? '' : 'none';
 
     if (uiState.waSelectedAssetIds.length === 0) {
       countEl.textContent = '0 plots';
       valEl.textContent = formatCurrency(0);
       paidEl.textContent = formatCurrency(0);
       pendEl.textContent = formatCurrency(0);
-      previewBox.textContent = 'Select at least one plot above to preview the statement and WhatsApp message.';
       return;
     }
 
@@ -4428,16 +4658,6 @@ table.ledger-table tfoot td {
     valEl.textContent = formatCurrency(summary.totalValue);
     paidEl.textContent = formatCurrency(summary.totalPaid);
     pendEl.textContent = formatCurrency(summary.totalPending);
-
-    var filterParts = [];
-    if (opts.paymentType && opts.paymentType !== 'All') filterParts.push('Mode: ' + opts.paymentType);
-    if (opts.dateFrom || opts.dateTo) filterParts.push('Period: ' + (opts.dateFrom || 'Start') + ' to ' + (opts.dateTo || 'Today'));
-
-    previewBox.textContent = PdfWa.formatWhatsAppMessage({
-      summary: summary,
-      customNote: opts.customNote,
-      filterDesc: filterParts.join(' | ')
-    });
   }
 
   // ==================== GOOGLE SHEETS & SETTINGS ====================
@@ -4644,8 +4864,8 @@ table.ledger-table tfoot td {
       showToast('Ledger locked.');
     });
 
-    // Sidebar navigation
-    document.querySelectorAll('.nav-item[data-view]').forEach(function (btn) {
+    // Sidebar & Mobile Bottom navigation
+    document.querySelectorAll('.nav-item[data-view], .mobile-nav-item[data-view]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         setActiveView(btn.getAttribute('data-view'));
       });
@@ -4861,7 +5081,14 @@ table.ledger-table tfoot td {
     document.getElementById('btnRepDownloadPdf').addEventListener('click', function () {
       var ids = uiState.reportAssetIds.length ? uiState.reportAssetIds : Store.getAssets().map(function (a) { return a.id; });
       if (!ids.length) { showToast('No plots available to export.', 'warning'); return; }
-      var res = PdfWa.downloadPdf({ assetIds: ids, dateFrom: uiState.reportDateFrom, dateTo: uiState.reportDateTo, includeLedger: true });
+      var res = PdfWa.downloadPdf({
+        assetIds: ids,
+        dateFrom: uiState.reportDateFrom,
+        dateTo: uiState.reportDateTo,
+        includeSummary: uiState.waIncludeSummary,
+        showValueAndPending: uiState.waShowValueAndPending,
+        includeLedger: true
+      });
       showToast('Downloaded ' + res.filename);
     });
     document.getElementById('btnRepSendWa').addEventListener('click', function () {
@@ -4928,6 +5155,14 @@ table.ledger-table tfoot td {
     });
     document.getElementById('waModeFilter').addEventListener('change', function () {
       uiState.waPaymentType = this.value;
+      updateWaSummaryPreview();
+    });
+    document.getElementById('waIncludeSummary').addEventListener('change', function () {
+      uiState.waIncludeSummary = this.checked;
+      updateWaSummaryPreview();
+    });
+    document.getElementById('waShowValueAndPending').addEventListener('change', function () {
+      uiState.waShowValueAndPending = this.checked;
       updateWaSummaryPreview();
     });
     document.getElementById('waIncludeLedger').addEventListener('change', function () {
